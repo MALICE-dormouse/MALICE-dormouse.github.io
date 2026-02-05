@@ -4,6 +4,19 @@
   
   
   <entry>
+    <title></title>
+    <link href="/2026/02/05/BUUCTF/Reverse/10.SimpleRev/"/>
+    <url>/2026/02/05/BUUCTF/Reverse/10.SimpleRev/</url>
+    
+    <content type="html"><![CDATA[<h1 id="SimpleRev"><a href="#SimpleRev" class="headerlink" title="SimpleRev"></a>SimpleRev</h1><p>先看看文件 <code>file ./SimpleRev</code></p><p>![SimpleRev1]</p><p>发现是elf文件，小端序</p><p>接着看看有什么字符 <code>strings ./SimpleRev</code></p><p>![SimpleRev2]</p><p>推测包含一个输入验证，flag很可能与“Congratulation!”在一块</p><p>用Ghidra反汇编SimpleRev文件，搜索“Congratulation”，的确发现了核心代码段，且程序结束逻辑为：</p><p>![SimpleRev3]</p><p>找到 text &#x3D; (char *)join(key3, &amp;local_28);<br>查看 join 函数的逻辑：</p><p>![SimpleRev4]</p><p>效果是把 key3 和 &amp;local_28 拼在一起。查看 key3 的内存发现 key3&#x3D;“kills”，且 local_28 &#x3D; 0x776f646168；注意程序是小端序，所以 local_28&#x3D;“hadow” 而不是 “wodah”，得到密文 text&#x3D;“killshadow”。<br>然后发现 str2 与输入有关：</p><p>该段为：对输入的字符串进行类似 “维吉尼亚密码” 的加密，两个分支的加密操作都相同，只是条件不同。故需要寻找 key。<br>发现 strcpy(key, &amp;key1); strcat(key, local_48); 且对 key 进行了小写化：</p><p>![SimpleRev5]</p><p>故 key&#x3D;key1 + local_48，查看内存，发现 key1&#x3D;“ADSFK”，local_48&#x3D;“NDCLS”，故 key&#x3D;“adsfkndcls”<br>现在明确了 key 和密文 text，以及加密方式，只需要找出明文即可。</p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs python">text = <span class="hljs-string">&#x27;killshadow&#x27;</span><br>key = <span class="hljs-string">&#x27;adsfkndcls&#x27;</span><br>flag = <span class="hljs-string">&#x27;&#x27;</span><br>v5 = <span class="hljs-built_in">len</span>(key)<br><br><span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>):  <span class="hljs-comment"># 输入十次字符，所以循环十次</span><br>    <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">ord</span>(<span class="hljs-string">&#x27;A&#x27;</span>), <span class="hljs-built_in">ord</span>(<span class="hljs-string">&#x27;z&#x27;</span>) + <span class="hljs-number">1</span>):  <span class="hljs-comment"># 尝试所有字母，找到能让 if 成立的字符</span><br>        <span class="hljs-comment"># 将原本加密公式翻译过来</span><br>        str2 = (j - <span class="hljs-number">39</span> - <span class="hljs-built_in">ord</span>(key[i % v5]) + <span class="hljs-number">97</span>) % <span class="hljs-number">26</span> + <span class="hljs-number">97</span><br>        <span class="hljs-comment"># 比较计算结果和已知 text</span><br>        <span class="hljs-keyword">if</span> <span class="hljs-built_in">chr</span>(str2) == text[i]:<br>            flag += <span class="hljs-built_in">chr</span>(j)<br>            <span class="hljs-keyword">break</span>  <span class="hljs-comment"># 找到一个就退出当前 j 循环，进行下一个 i</span><br><br><span class="hljs-built_in">print</span>(flag)<br></code></pre></td></tr></table></figure><p>得到明文 KLDQCUDFZO<br>故 flag 为：flag {KLDQCUDFZO}</p>]]></content>
+    
+    
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>Hello World</title>
     <link href="/2026/01/14/hello-world/"/>
     <url>/2026/01/14/hello-world/</url>
