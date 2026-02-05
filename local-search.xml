@@ -4,6 +4,33 @@
   
   
   <entry>
+    <title>11.[GXYCTF2019]luck_guy1</title>
+    <link href="/2026/02/05/BUUCTF/Reverse/11.%5BGXYCTF2019%5Dluck_guy/"/>
+    <url>/2026/02/05/BUUCTF/Reverse/11.%5BGXYCTF2019%5Dluck_guy/</url>
+    
+    <content type="html"><![CDATA[<h1 id="luck-guy"><a href="#luck-guy" class="headerlink" title="luck_guy"></a>luck_guy</h1><p>先看看文件 <code>file ./luck_guy</code></p><p><img src="/images/luck_guy1.png" alt="文件属性"></p><p>发现是elf文件，小端序</p><p>接着看看有什么字符 <code>strings ./luck_guy</code></p><p><img src="/images/luck_guy2.png" alt="随便看看"></p><p>用Ghidra反汇编luck_guy文件，按顺序一路找到get_flag函数</p><p><img src="/images/luck_guy3.png" alt="核心业务"></p><p>通过随机数触发不同分支逻辑，最终拼接并输出完整 flag，同时包含对f2变量的字符串修改逻辑，属于随机概率型 flag 获取。</p><p>容易发现Flag&#x3D;f1+f2，查看f1的内存发现 <code>f1=GXY{do_not_ </code></p><p>f2&#x3D;”icug<code>of\x7f&quot;,其中\x7f为退格符，然后对f2进行case5操作，即奇数索引的ASCII码-2，偶数索引的ASCII码-1，得到 </code>f2&#x3D;hate_me} <code>，正好一次操作就得到目标 故</code>Flag&#x3D;GXY{do_not_hate_me} &#96;</p><p>但是最后发现答案是<code>Flag=flag{do_not_hate_me} </code>，大概是平台搬题的时候做的调整</p>]]></content>
+    
+    
+    <categories>
+      
+      <category>BUUCTF</category>
+      
+      <category>Reverse</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>Reverse</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>10.SimpleRev</title>
     <link href="/2026/02/05/BUUCTF/Reverse/10.SimpleRev/"/>
     <url>/2026/02/05/BUUCTF/Reverse/10.SimpleRev/</url>
